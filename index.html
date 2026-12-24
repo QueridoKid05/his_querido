@@ -508,6 +508,8 @@
 
     let currentRole = sessionStorage.getItem("qv_role") || "";
     let activeCapsuleIndex = -1;
+    let backTrapArmed = false;
+    let exitingFromBackTrap = false;
 
     const mainNav = document.getElementById("mainNav");
     const navButtons = document.querySelectorAll("nav button[data-page]");
@@ -1295,12 +1297,14 @@
       sessionStorage.setItem("qv_role", role);
       if (passwordInput) passwordInput.value = "";
       if (role === "admin") {
+        disarmBackTrap();
         if (loginStatus) { loginStatus.className = "status-ok"; loginStatus.textContent = `${greeting.label}, Admin! Inbox unlocked.`; }
         spinLoginCapsule(true);
         updateRoleUI();
         showPage("admin");
       } else {
         recordLoginVisit("user");
+        armBackTrap();
         if (loginStatus) { loginStatus.className = "status-ok"; loginStatus.textContent = `${greeting.label}, QuietVyn!`; }
         spinLoginCapsule(true);
         updateRoleUI();
@@ -1369,10 +1373,22 @@
       renderBioUI();
     });
 
-    // --- Custom Farewell Modal ---
+    // --- Custom Farewell Modal + Back-Gesture Guard ---
     const farewellModal = document.getElementById("farewellModal");
     const farewellTitle = document.getElementById("farewellTitle");
     const farewellMessage = document.getElementById("farewellMessage");
+
+    function armBackTrap() {
+      if (currentRole !== "user" || backTrapArmed) return;
+      try {
+        history.pushState({ qvFarewellTrap: true }, "");
+        backTrapArmed = true;
+      } catch (_) {}
+    }
+
+    function disarmBackTrap() {
+      backTrapArmed = false;
+    }
 
     function openFarewellModal() {
       const msg = getSmartFarewell(currentRole);
@@ -1397,12 +1413,15 @@
         farewellModal.classList.add("holiday-hidden");
         farewellModal.style.display = "none";
       }
+      armBackTrap();
     });
 
     document.getElementById("confirmLeaveBtn")?.addEventListener("click", () => {
       const lastMsg = farewellMessage?.textContent || "";
+      const hadTrap = backTrapArmed;
       currentRole = "";
       sessionStorage.removeItem("qv_role");
+      disarmBackTrap();
       if (farewellModal) {
         farewellModal.classList.add("holiday-hidden");
         farewellModal.style.display = "none";
@@ -1413,10 +1432,25 @@
       }
       updateRoleUI();
       showPage("login");
+      if (hadTrap) {
+        exitingFromBackTrap = true;
+        history.back();
+      }
+    });
+
+    window.addEventListener("popstate", () => {
+      backTrapArmed = false;
+      if (exitingFromBackTrap) {
+        exitingFromBackTrap = false;
+        return;
+      }
+      if (currentRole === "user") {
+        openFarewellModal();
+      }
     });
 
     window.addEventListener("beforeunload", (e) => {
-      if (currentRole === "user") {
+      if (currentRole === "user" && !exitingFromBackTrap) {
         e.preventDefault();
         e.returnValue = "";
       }
@@ -1826,6 +1860,7 @@
     syncDailyAnswerBox();
     if (currentRole) spinLoginCapsule(false);
     updateRoleUI();
+    if (currentRole === "user") armBackTrap();
     showPage(currentRole === "admin" ? "admin" : currentRole === "user" ? "home" : "login");
     setInterval(updateRoleUI, 30000);
   </script>
