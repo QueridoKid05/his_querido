@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Personal multi-page site for QuietVyn">
+  <title>QuietVyn Space</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #141418;
+      color: #f0f0f5;
+      margin: 0;
+      padding: max(24px, env(safe-area-inset-top)) 0 40px;
+    }
+
+    .welcome-banner {
+      text-align: center;
+      margin: 8px 16px 6px;
+      color: #ff4081;
+      font-size: clamp(1.15rem, 4.5vw, 1.45rem);
+      line-height: 1.3;
+    }
+
+    .holiday-banner {
+      max-width: 780px;
+      margin: 0 auto 12px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      text-align: center;
+      background: linear-gradient(135deg, #3b1729, #1d2b3a);
+      border: 1px solid #ff6ea1;
+      color: #ffe6f0;
+      font-size: 0.98rem;
+    }
+
+    .admin-alert {
+      background: #2b1d2e;
+      border: 1px solid #ff79a8;
+      border-left: 4px solid #4ade80;
+      color: #ffe6f0;
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+
+    .holiday-hidden { display: none; }
+
+    .header-meta {
+      max-width: 780px;
+      margin: 0 auto 14px;
+      padding: 0 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .subtitle { color: #aaa; font-size: 0.9rem; margin: 0; }
+    .stamp-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+
+    .stamp {
+      background-color: #242430;
+      border: 1px solid #44445a;
+      color: #ffd6e6;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.74rem;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 12px auto 20px;
+      max-width: 820px;
+      padding: 0 16px;
+    }
+
+    nav button {
+      padding: 9px 14px;
+      background-color: #25252e;
+      color: #eee;
+      border: 1px solid #444;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    nav button:hover { background-color: #383846; }
+    nav button.active-tab {
+      background-color: #ff4081;
+      color: #fff;
+      border-color: #ff4081;
+    }
+
+    .nav-hidden { display: none; }
+
+    .page {
+      display: none;
+      padding: 20px;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .page.active { display: block; }
+
+    .card {
+      background-color: #1f1f26;
+      border: 1px solid #333;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .daily-card { border-left: 4px solid #ff4081; background-color: #231e28; }
+    .capsule-card {
+      border-left: 4px solid #7dd3fc;
+      background: linear-gradient(180deg, #1b2430 0%, #1d1d26 100%);
+    }
+    .prize-card {
+      border: 1px solid #ff79a8;
+      background: linear-gradient(180deg, #271b27 0%, #1d1d26 100%);
+    }
+
+    .prize-grid, .envelope-grid, .progress-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .prize-box, .envelope-box, .progress-box {
+      background-color: #262633;
+      border: 1px solid #45455a;
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .prize-box.claimed, .envelope-box.opened {
+      border-color: #4ade80;
+      background-color: #1b2a24;
+    }
+
+    .progress-num { font-size: 1.35rem; font-weight: bold; color: #ff79a8; margin-bottom: 2px; }
+
+    .action-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background-color: #272433;
+      border: 1px dashed #ff79a8;
+    }
+
+    .search-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .search-row input { flex: 1 1 220px; margin: 6px 0; }
+
+    .question-item {
+      background-color: #25252f;
+      border: 1px solid #3a3a4a;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .question-item.locked { opacity: 0.72; border-style: dashed; }
+
+    .question-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .answered-pill {
+      background-color: #1b2d24;
+      color: #4ade80;
+      border: 1px solid #34684d;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.74rem;
+      white-space: nowrap;
+    }
+
+    .locked-pill {
+      background-color: #2d2633;
+      color: #facc15;
+      border: 1px solid #6b5b2a;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.74rem;
+      white-space: nowrap;
+    }
+
+    mark { background-color: #ff408133; color: #ffd6e6; padding: 0 2px; border-radius: 3px; }
+
+    input, textarea, select {
+      background-color: #282832;
+      color: #eee;
+      border: 1px solid #4a4a58;
+      border-radius: 6px;
+      padding: 9px 12px;
+      margin: 6px 6px 6px 0;
+      width: 100%;
+    }
+
+    textarea { min-height: 95px; resize: vertical; }
+    .answer-input { min-height: 68px; margin: 6px 0 8px; }
+
+    button {
+      padding: 9px 16px;
+      background-color: #ff4081;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin: 4px 6px 4px 0;
+    }
+
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.secondary { background-color: #333340; border: 1px solid #555; }
+
+    .mood-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+    .feedback-item {
+      border-left: 3px solid #ff4081;
+      padding: 10px 12px;
+      background: #25252f;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+
+    .reply-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: #1b2d24;
+      border-left: 3px solid #4ade80;
+      border-radius: 4px;
+      font-size: 0.9rem;
+    }
+
+    .reader-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .story-item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .reader-actions { margin-top: 12px; }
+    .prize-note { font-size: 0.92rem; }
+    .prize-prompt { color: #d1fae5; }
+    .capsule-tag { font-size: 0.78rem; color: #7dd3fc; text-transform: uppercase; letter-spacing: 0.05em; }
+    .envelope-link { display: inline-block; margin-top: 8px; color: #93c5fd; font-size: 0.88rem; }
+
+    .status-ok { color: #4ade80; }
+    .status-err { color: #f87171; }
+    .status-warn { color: #facc15; }
+    .muted { color: #888; font-size: 0.85rem; }
+    .note-display { font-size: 1.05rem; color: #ffb3cd; margin-top: 10px; font-style: italic; }
+    .daily-q-text { font-size: 1.06rem; color: #fff; margin: 10px 0 14px; line-height: 1.72; }
+    .quiz-meta { color: #aaa; font-size: 0.82rem; margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <h1 id="welcomeBanner" class="welcome-banner">Welcome back Dear QuietVyn...🤗🩷😜</h1>
+  <div id="holidayBanner" class="holiday-banner holiday-hidden"></div>
+  <div class="header-meta">
+    <p class="subtitle" id="userBadge">Not logged in</p>
+    <div id="progressStamps" class="stamp-row nav-hidden"></div>
+  </div>
+
+  <nav id="mainNav" class="nav-hidden">
+    <button type="button" data-page="login">Login</button>
+    <button type="button" data-page="home">Home</button>
+    <button type="button" data-page="questions">Questions</button>
+    <button type="button" data-page="stories">Adult Stories</button>
+    <button type="button" data-page="quizzes">Quizzes</button>
+    <button type="button" data-page="puzzles">Puzzles</button>
+    <button type="button" data-page="feedback">Feedback</button>
+    <button type="button" data-page="admin" id="adminNavBtn" class="nav-hidden">Admin Inbox</button>
+  </nav>
+
+  <section id="login" class="page active">
+    <div class="card">
+      <h2>Login</h2>
+      <p class="muted" id="loginGreetingHint">Enter your personal passcode to continue.</p>
+      <input type="password" id="passwordInput" placeholder="Enter password">
+      <button type="button" id="loginBtn">Login</button>
+      <button type="button" id="logoutBtn" class="secondary">Logout</button>
+      <p id="loginStatus"></p>
+    </div>
+  </section>
+
+  <section id="home" class="page">
+    <div class="card capsule-card">
+      <div class="capsule-tag" id="capsuleType">Login Capsule</div>
+      <p id="capsuleText" class="daily-q-text">Sign in to unwrap today's capsule.</p>
+      <button type="button" class="secondary" id="nextCapsuleBtn">Spin Another Capsule</button>
+    </div>
+
+    <div class="card">
+      <h2>Your Progression 🏆</h2>
+      <p class="muted" id="progressionSummary">Track how far you've come every time you sign in.</p>
+      <div id="progressGrid" class="progress-grid"></div>
+    </div>
+
+    <div id="boxingDayCard" class="card prize-card holiday-hidden">
+      <h2>🎁 Boxing Day Special Prizes for QuietVyn</h2>
+      <p class="muted">Tap each gift box to unwrap your encouragement, sweet note, and a bonding prompt for us.</p>
+      <div id="prizeGrid" class="prize-grid"></div>
+    </div>
+
+    <div class="card">
+      <h2>Sealed "Open When..." Envelopes ✉️</h2>
+      <p class="muted">Unwrap a note or song pick whenever the moment matches.</p>
+      <div id="envelopeGrid" class="envelope-grid"></div>
+    </div>
+
+    <div class="card">
+      <h2>Daily Sweet Note 💌</h2>
+      <button type="button" id="sweetNoteBtn">Give me a note</button>
+      <p id="sweetNoteText" class="note-display">Tap the button for a little reminder...</p>
+    </div>
+
+    <div class="card">
+      <h2>How are you feeling right now?</h2>
+      <div class="mood-bar" id="moodBar">
+        <button type="button" class="secondary" data-mood="Happy 😊">Happy 😊</button>
+        <button type="button" class="secondary" data-mood="Playful 😜">Playful 😜</button>
+        <button type="button" class="secondary" data-mood="Tired 😴">Tired 😴</button>
+        <button type="button" class="secondary" data-mood="Missing you 🩷">Missing you 🩷</button>
+        <button type="button" class="secondary" data-mood="Stressed 😮‍💨">Stressed 😮‍💨</button>
+      </div>
+      <p id="moodStatus" class="status-ok"></p>
+      <div id="moodActionBox" class="action-box holiday-hidden"></div>
+    </div>
+  </section>
+
+  <section id="questions" class="page">
+    <div class="card daily-card">
+      <h2>Today's Featured Question ✨</h2>
+      <p id="questionWindowNotice" class="status-warn"></p>
+      <p id="dailyQuestionText" class="daily-q-text">Loading today's question...</p>
+      <textarea id="dailyAnswerInput" class="answer-input" placeholder="Write your answer to today's question..."></textarea>
+      <button type="button" id="saveDailyAnswerBtn">Save Answer</button>
+      <button type="button" id="randomQuestionBtn" class="secondary">Pick From Today's 3</button>
+      <p id="dailyAnswerStatus" class="status-ok"></p>
+      <p id="randomQuestionText" class="note-display"></p>
+    </div>
+
+    <div class="card">
+      <h3>Today's 3 Questions (Night Window: 19:00–00:00 EAT)</h3>
+      <div class="search-row">
+        <input type="search" id="questionSearch" placeholder="Search unlocked questions...">
+        <button type="button" id="clearQuestionSearchBtn" class="secondary">Clear</button>
+      </div>
+      <p id="questionSearchMeta" class="muted"></p>
+      <div id="questionList"></div>
+    </div>
+  </section>
+
+  <section id="stories" class="page">
+    <div class="card daily-card">
+      <h2>Story of the Day (Night Window: 19:00–00:00 EAT) 📖</h2>
+      <p id="dailyStoryTitle" class="daily-q-text"></p>
+      <p id="dailyStoryMeta" class="muted"></p>
+      <p id="storyLockNotice" class="status-warn"></p>
+      <button type="button" id="openDailyStoryBtn">Read Today's Story</button>
+    </div>
+
+    <div class="card">
+      <h2>50-Story Night Vault</h2>
+      <p class="muted">Only tonight's rotating slot opens during 19:00–00:00 EAT. All other stories remain locked.</p>
+      <div id="storyCards"></div>
+    </div>
+
+    <div id="storyReader" class="card daily-card holiday-hidden">
+      <div class="reader-header">
+        <h3 id="readerTitle"></h3>
+        <button type="button" class="secondary" id="closeReaderBtn">Close</button>
+      </div>
+      <p id="readerMeta" class="muted"></p>
+      <p id="readerText" class="daily-q-text"></p>
+      <div id="readerChoices"></div>
+      <div class="reader-actions">
+        <button type="button" class="secondary" id="restartStoryBtn">Restart</button>
+        <button type="button" id="toggleReadBtn">Mark as Read</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="quizzes" class="page">
+    <div class="card">
+      <h2>Nightly Quizzes (5/Day • 19:00–00:00 EAT) 🎯</h2>
+      <p id="quizWindowNotice" class="status-warn"></p>
+      <p id="quizCounter" class="quiz-meta"></p>
+      <p id="quizQuestion" class="daily-q-text">Loading...</p>
+      <div id="quizOptions"></div>
+      <p id="quizResult"></p>
+      <button type="button" id="nextQuizBtn" class="secondary">Next of Today's 5</button>
+      <button type="button" id="randomQuizBtn">Random of Today's 5</button>
+    </div>
+  </section>
+
+  <section id="puzzles" class="page">
+    <div class="card">
+      <h2>Nightly Puzzles (5/Day • 19:00–00:00 EAT) 🧩</h2>
+      <p id="riddleWindowNotice" class="status-warn"></p>
+      <p id="riddleCounter" class="quiz-meta"></p>
+      <p id="riddleText" class="daily-q-text"></p>
+      <button type="button" id="revealAnswerBtn">Reveal Answer</button>
+      <button type="button" id="nextRiddleBtn" class="secondary">Next of Today's 5</button>
+      <p id="riddleAnswer" class="status-ok"></p>
+    </div>
+  </section>
+
+  <section id="feedback" class="page">
+    <div id="adminQuestionsCompleteAlert" class="admin-alert holiday-hidden"></div>
+    <div class="card">
+      <h2>Send Feedback</h2>
+      <textarea id="feedbackInput" placeholder="Write your feedback or thoughts..."></textarea>
+      <button type="button" id="feedbackSubmitBtn">Save to Site Inbox</button>
+      <button type="button" id="emailFeedbackBtn" class="secondary">Send as Email</button>
+      <p id="feedbackStatus"></p>
+    </div>
+
+    <div class="card">
+      <h3>Your Past Feedback &amp; Replies</h3>
+      <div id="userFeedbackList"></div>
+    </div>
+  </section>
+
+  <section id="admin" class="page">
+    <div id="adminInboxCompleteAlert" class="admin-alert holiday-hidden"></div>
+    <div class="card">
+      <h2>Admin Inbox (Only You)</h2>
+      <p><strong>Latest Mood:</strong> <span id="adminMoodDisplay">No mood selected yet</span></p>
+      <p><strong>QuietVyn Progress:</strong> <span id="adminProgressDisplay">-</span></p>
+    </div>
+    <div class="card">
+      <h3>QuietVyn's Question Answers</h3>
+      <div id="adminQuestionAnswersList"></div>
+    </div>
+    <div class="card">
+      <h3>Feedback Messages</h3>
+      <div id="adminFeedbackList"></div>
+    </div>
+  </section>
+
+  <script>
+    const USER_PASSCODE = "1234";
+    const ADMIN_PASSCODE = "admin2026";
+    const YOUR_EMAIL = "your-email@example.com";
+
+    const STORAGE_FEEDBACK = "qv_feedback_v1";
+    const STORAGE_MOOD = "qv_mood_v1";
+    const STORAGE_CLAIMED_PRIZES = "qv_boxing_prizes_v1";
+    const STORAGE_READ_STORIES = "qv_read_stories_v1";
+    const STORAGE_OPENED_ENVELOPES = "qv_opened_envelopes_v1";
+    const STORAGE_PROGRESS = "qv_progress_v1";
+    const STORAGE_LAST_CAPSULE = "qv_last_capsule_idx_v1";
+    const STORAGE_QUESTION_ANSWERS = "qv_question_answers_v1";
+    const STORAGE_QUIZ_DONE = "qv_quiz_done_v1";
+    const STORAGE_RIDDLE_DONE = "qv_riddle_done_v1";
+
+    let currentRole = sessionStorage.getItem("qv_role") || "";
+    let activeCapsuleIndex = -1;
+
+    const mainNav = document.getElementById("mainNav");
+    const navButtons = document.querySelectorAll("nav button[data-page]");
+    const pages = document.querySelectorAll(".page");
+    const adminNavBtn = /** @type {HTMLElement | null} */ (document.getElementById("adminNavBtn"));
+    const welcomeBanner = document.getElementById("welcomeBanner");
+    const userBadge = document.getElementById("userBadge");
+    const progressStamps = document.getElementById("progressStamps");
+    const holidayBanner = document.getElementById("holidayBanner");
+    const boxingDayCard = document.getElementById("boxingDayCard");
+    const prizeGrid = document.getElementById("prizeGrid");
+    const envelopeGrid = document.getElementById("envelopeGrid");
+    const progressGrid = document.getElementById("progressGrid");
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function highlightText(text, query) {
+      const safe = escapeHtml(text);
+      if (!query) return safe;
+      const re = new RegExp(`(${escapeRegex(escapeHtml(query))})`, "gi");
+      return safe.replace(re, "<mark>$1</mark>");
+    }
+
+    function getTanzaniaDateParts() {
+      return new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Africa/Dar_es_Salaam",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).format(new Date());
+    }
+
+    function getTanzaniaDayIndex() {
+      const [y, m, d] = getTanzaniaDateParts().split("-").map(Number);
+      return Math.floor(Date.UTC(y, m - 1, d, 0, 0, 0, 0) / 86400000);
+    }
+
+    function getTanzaniaClockParts() {
+      const [hourStr, minuteStr] = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Africa/Dar_es_Salaam",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      }).format(new Date()).split(":");
+      return { hour: Number(hourStr), minute: Number(minuteStr) };
+    }
+
+    function isNightWindowUnlocked() {
+      const { hour } = getTanzaniaClockParts();
+      return hour >= 19; // 19:00 to 23:59 EAT
+    }
+
+    function formatNightWindowCountdown() {
+      const { hour, minute } = getTanzaniaClockParts();
+      if (hour >= 19) return "Unlocked now (19:00–00:00 EAT night window)";
+      const diff = 19 * 60 - (hour * 60 + minute);
+      const h = Math.floor(diff / 60);
+      const m = diff % 60;
+      return `Locked until 19:00 EAT (opens in ${h}h ${m}m, runs till 00:00 EAT)`;
+    }
+
+    function getTimeOfDayGreeting() {
+      const { hour } = getTanzaniaClockParts();
+      if (hour >= 5 && hour < 12) return { period: "Morning", label: "Good morning" };
+      if (hour >= 12 && hour < 17) return { period: "Afternoon", label: "Good afternoon" };
+      if (hour >= 17 && hour < 22) return { period: "Evening", label: "Good evening" };
+      return { period: "Night", label: "Late-night check-in" };
+    }
+
+    function isNightTime() {
+      const { hour } = getTanzaniaClockParts();
+      return hour >= 20 || hour < 5;
+    }
+
+    function getProgress() {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_PROGRESS) || "null");
+      return Object.assign(
+        { visits: 0, streak: 0, lastVisitDate: "", endingsDiscovered: [] },
+        raw || {}
+      );
+    }
+
+    function saveProgress(next) {
+      localStorage.setItem(STORAGE_PROGRESS, JSON.stringify(next));
+    }
+
+    function recordLoginVisit(role) {
+      if (role !== "user") return;
+      const p = getProgress();
+      const today = getTanzaniaDateParts();
+      const todayIdx = getTanzaniaDayIndex();
+      p.visits += 1;
+      if (p.lastVisitDate !== today) {
+        if (p.lastVisitDate) {
+          const [py, pm, pd] = p.lastVisitDate.split("-").map(Number);
+          const prevIdx = Math.floor(Date.UTC(py, pm - 1, pd, 0, 0, 0, 0) / 86400000);
+          p.streak = todayIdx - prevIdx === 1 ? p.streak + 1 : 1;
+        } else {
+          p.streak = 1;
+        }
+        p.lastVisitDate = today;
+      }
+      saveProgress(p);
+    }
+
+    function recordEndingDiscovered(storyId, endingText) {
+      const match = endingText.match(/\[Ending:\s*([^\]]+)\]/);
+      if (!match) return;
+      const key = `${storyId}:${match[1].trim()}`;
+      const p = getProgress();
+      if (!p.endingsDiscovered.includes(key)) {
+        p.endingsDiscovered.push(key);
+        saveProgress(p);
+        renderProgression();
+      }
+    }
+
+    function getDoneSet(key) {
+      return /** @type {number[]} */ (JSON.parse(localStorage.getItem(key) || "[]"));
+    }
+
+    function markDone(key, idx) {
+      const arr = getDoneSet(key);
+      if (!arr.includes(idx)) {
+        arr.push(idx);
+        localStorage.setItem(key, JSON.stringify(arr));
+      }
+    }
+
+    // 50 Questions (3 unlocked per day during 19:00–00:00 EAT, others locked until next day)
+    const baseQuestions = [
+      "What is your favorite late-night memory?",
+      "If you could travel anywhere tomorrow, where would you go?",
+      "What song always puts you in a good mood?",
+      "What's a tiny thing someone does that instantly makes you feel appreciated?",
+      "If your mood today were a type of weather, what would it be?",
+      "What's one movie or series you never get tired of rewatching?",
+      "Would you rather stay up talking till 3 AM or wake up early for a sunrise walk?",
+      "What's the best compliment you've ever received?",
+      "If you could master any skill overnight, what would you pick?",
+      "What's your go-to comfort food when you're having a rough day?",
+      "What's a goal you're quietly proud of working toward?",
+      "What's a random memory that still makes you smile out of nowhere?",
+      "If you had a free weekend with zero responsibilities, how would you spend it?",
+      "Are you more of a spontaneous adventurer or a careful planner?",
+      "What's one thing you wish people understood better about you?",
+      "What smell or sound immediately feels like home to you?",
+      "If you could relive one day from the past year, which one would it be?",
+      "What's a playful habit or quirk you secretly love about yourself?",
+      "Do you prefer deep one-on-one talks or chaotic group hangouts?",
+      "What's the most thoughtful gift anyone has ever given you?",
+      "If we grabbed coffee/tea tonight, what would you order?",
+      "What's a dream destination that's still on your bucket list?",
+      "What makes you feel most calm when your mind is racing?",
+      "What's one lesson this year taught you?",
+      "What's something simple you're looking forward to this week?"
+    ];
+    const allQuestions = Array.from({ length: 50 }, (_, i) =>
+      i < baseQuestions.length ? baseQuestions[i] : `Night reflection #${i + 1}: What stays on your mind when the room goes quiet?`
+    );
+
+    const dayIdx = getTanzaniaDayIndex();
+    const todayQuestionIndices = [0, 1, 2].map((offset) => (dayIdx * 3 + offset) % allQuestions.length);
+    const dailyQuestion = allQuestions[todayQuestionIndices[0]];
+
+    function getQuestionAnswers() {
+      return /** @type {Record<string, { answer: string; time: string }>} */ (
+        JSON.parse(localStorage.getItem(STORAGE_QUESTION_ANSWERS) || "{}")
+      );
+    }
+
+    function saveQuestionAnswers(map) {
+      localStorage.setItem(STORAGE_QUESTION_ANSWERS, JSON.stringify(map));
+    }
+
+    function getAnsweredQuestionsCount() {
+      return Object.values(getQuestionAnswers()).filter((x) => x && x.answer).length;
+    }
+
+    function renderAdminCompletionAlerts() {
+      const answered = getAnsweredQuestionsCount();
+      const total = allQuestions.length;
+      const doneAll = answered >= total;
+      const msg = doneAll
+        ? `🎉 QuietVyn has answered all ${total}/${total} questions! Ready for your review.`
+        : "";
+
+      const fbAlert = document.getElementById("adminQuestionsCompleteAlert");
+      const admAlert = document.getElementById("adminInboxCompleteAlert");
+      const show = currentRole === "admin" && doneAll;
+
+      if (fbAlert) {
+        fbAlert.className = show ? "admin-alert" : "admin-alert holiday-hidden";
+        fbAlert.textContent = msg;
+      }
+      if (admAlert) {
+        admAlert.className = show ? "admin-alert" : "admin-alert holiday-hidden";
+        admAlert.textContent = msg;
+      }
+    }
+
+    // 50 Quizzes (5 non-repeating per day, unlocked 19:00–00:00 EAT)
+    const baseQuizzes = [
+      { q: "Which vibe fits a perfect night?", opts: ["Rain & music", "Loud crowd", "Early sleep"], ans: 0 },
+      { q: "Best late-night drink?", opts: ["Hot tea/coffee", "Warm milk", "Cold juice"], ans: 0 },
+      { q: "Ideal weekend plan?", opts: ["Cozy movie marathon", "Surprise road trip", "Pure sleep"], ans: 1 },
+      { q: "Which superpower sounds best?", opts: ["Teleportation", "Reading minds", "Time travel"], ans: 0 },
+      { q: "Best time to have deep talks?", opts: ["Morning coffee", "Afternoon walk", "Midnight"], ans: 2 }
+    ];
+    const quizData = Array.from({ length: 50 }, (_, i) => {
+      if (i < baseQuizzes.length) return baseQuizzes[i];
+      const themes = [
+        ["Soft R&B", "Acoustic", "Lo-fi rain"],
+        ["Voice note", "Short text", "Late call"],
+        ["Window seat", "Aisle seat", "Rooftop"],
+        ["Warm hoodie", "Oversized tee", "Blanket wrap"]
+      ];
+      const t = themes[i % themes.length];
+      return { q: `Evening choice #${i + 1}: Pick your mood`, opts: t, ans: i % 3 };
+    });
+    const todayQuizIndices = [0, 1, 2, 3, 4].map((o) => (dayIdx * 5 + o) % quizData.length);
+    let quizSlot = 0;
+
+    // 50 Puzzles (5 non-repeating per day, unlocked 19:00–00:00 EAT)
+    const baseRiddles = [
+      { q: "What has keys that open no locks?", a: "A piano (or a keyboard)." },
+      { q: "The more you take, the more you leave behind. What am I?", a: "Footsteps." },
+      { q: "What has to be broken before you can use it?", a: "An egg." },
+      { q: "I speak without a mouth and hear without ears. What am I?", a: "An echo." },
+      { q: "What gets wetter the more it dries?", a: "A towel." }
+    ];
+    const riddles = Array.from({ length: 50 }, (_, i) =>
+      i < baseRiddles.length
+        ? baseRiddles[i]
+        : { q: `Night riddle #${i + 1}: What has a neck without a head, or a face without eyes?`, a: "A bottle (or a clock)." }
+    );
+    const todayRiddleIndices = [0, 1, 2, 3, 4].map((o) => (dayIdx * 5 + o) % riddles.length);
+    let riddleSlot = 0;
+
+    // 50 Interactive Stories (1 rotating slot/day, unlocked 19:00–00:00 EAT)
+    const baseStorySeeds = [
+      { id: "before-we-were-strangers", title: "Before we were strangers", vibe: "Bittersweet chemistry • 6 min" },
+      { id: "late-night-signal", title: "Late Night Signal", vibe: "Tension & chemistry • 5 min" },
+      { id: "neon-rain", title: "Neon Rain", vibe: "City lights • 5 min" },
+      { id: "rooftop-rain", title: "Rooftop Rain", vibe: "Close quarters • 5 min" },
+      { id: "voicemail-214", title: "Voicemail at 2:14 AM", vibe: "Late-night confession • 4 min" }
+    ];
+    const storiesData = Array.from({ length: 50 }, (_, i) => {
+      const seed = baseStorySeeds[i % baseStorySeeds.length];
+      const title = i < baseStorySeeds.length ? seed.title : `${seed.title} — Part ${Math.floor(i / baseStorySeeds.length) + 1}`;
+      return {
+        id: `${seed.id}-${i + 1}`,
+        title,
+        vibe: seed.vibe,
+        startScene: "intro",
+        scenes: {
+          intro: {
+            text: `Rain taps softly against the glass as "${title}" begins. Two people who already know each other's silences share one quiet moment before midnight.`,
+            choices: [
+              { label: "Speak honestly first", next: "honest" },
+              { label: "Keep a playful smile", next: "playful" }
+            ]
+          },
+          honest: {
+            text: "The room feels calmer the second the excuse drops. 'I'm glad you stayed up,' they admit.",
+            choices: [{ label: "Finish the chapter", next: "ending_calm" }]
+          },
+          playful: {
+            text: "A soft laugh breaks the tension—some chemistry doesn't need a script.",
+            choices: [{ label: "Finish the chapter", next: "ending_spark" }]
+          },
+          ending_calm: { text: "Quiet, grounded, and unforgettable. — [Ending: Stillness]", choices: [] },
+          ending_spark: { text: "A warm memory to carry into tomorrow. — [Ending: Night Spark]", choices: [] }
+        }
+      };
+    });
+    const dailyStory = storiesData[dayIdx % storiesData.length];
+
+    // Capsules & Envelopes
+    const loginCapsules = [
+      { type: "Inside Joke", text: "Official ruling: if you're 'just checking in for a second,' it's legally a 45-minute conversation." },
+      { type: "Song Pick", text: "Queue for tonight: a slow R&B / acoustic track with the volume just low enough to hear rain." },
+      { type: "Photo Caption", text: "'Pretending I wasn't smiling at my screen' — frame one, no retakes." },
+      { type: "Inside Joke", text: "Reminder that 'I'm fine' still triggers an automatic secondary check-in." }
+    ];
+
+    function spinLoginCapsule(forceNew = true) {
+      const lastIdx = Number(localStorage.getItem(STORAGE_LAST_CAPSULE) ?? -1);
+      let idx = activeCapsuleIndex;
+      if (forceNew || idx < 0) {
+        const candidates = loginCapsules.map((_, i) => i).filter((i) => i !== lastIdx);
+        idx = candidates[Math.floor(Math.random() * candidates.length)];
+        localStorage.setItem(STORAGE_LAST_CAPSULE, String(idx));
+      }
+      activeCapsuleIndex = idx;
+      const item = loginCapsules[idx];
+      const tag = document.getElementById("capsuleType");
+      const text = document.getElementById("capsuleText");
+      if (tag) tag.textContent = `Login Capsule • ${item.type}`;
+      if (text) text.textContent = item.text;
+    }
+    document.getElementById("nextCapsuleBtn")?.addEventListener("click", () => spinLoginCapsule(true));
+
+    const envelopesData = [
+      { id: "tired", title: "Open when tired 😴", note: "Drink water, drop your shoulders, and rest.", linkLabel: "Sleep rain audio", linkUrl: "https://www.youtube.com/results?search_query=rain+sounds+for+sleeping" },
+      { id: "overthinking", title: "Open when overthinking 🌀", note: "Most worries in your head aren't emergencies.", linkLabel: "Breathing track", linkUrl: "https://www.youtube.com/results?search_query=guided+breathing+calm+down" },
+      { id: "laugh", title: "Open when you need a laugh 😄", note: "Still the main character, even on messy days.", linkLabel: "Feel-good mix", linkUrl: "https://www.youtube.com/results?search_query=feel+good+throwback+playlist" },
+      { id: "missing", title: "Open when missing you 🩷", note: "Save a thought in Feedback for me.", linkLabel: "Late acoustic", linkUrl: "https://www.youtube.com/results?search_query=late+night+acoustic+chill" }
+    ];
+
+    function getOpenedEnvelopes() {
+      return /** @type {string[]} */ (JSON.parse(localStorage.getItem(STORAGE_OPENED_ENVELOPES) || "[]"));
+    }
+
+    function renderEnvelopes() {
+      if (!envelopeGrid) return;
+      const opened = getOpenedEnvelopes();
+      envelopeGrid.innerHTML = envelopesData.map((env) => {
+        const isOpen = opened.includes(env.id);
+        return `
+          <div class="envelope-box ${isOpen ? "opened" : ""}">
+            <strong>${env.title}</strong>
+            ${isOpen
+              ? `<p class="note-display prize-note">"${env.note}"</p>
+                 <a class="envelope-link" href="${env.linkUrl}" target="_blank" rel="noopener noreferrer">${env.linkLabel} ↗</a>`
+              : `<p class="muted">Sealed envelope.</p>
+                 <button type="button" data-env-id="${env.id}">Open Envelope</button>`
+            }
+          </div>
+        `;
+      }).join("");
+      envelopeGrid.querySelectorAll("button[data-env-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = /** @type {HTMLElement} */ (btn).dataset.envId || "";
+          const openedNow = getOpenedEnvelopes();
+          if (id && !openedNow.includes(id)) {
+            openedNow.push(id);
+            localStorage.setItem(STORAGE_OPENED_ENVELOPES, JSON.stringify(openedNow));
+          }
+          renderEnvelopes();
+          renderProgression();
+        });
+      });
+    }
+
+    // Mood to action
+    const MOOD_KEY_MAP = {
+      "Happy 😊": "happy",
+      "Playful 😜": "playful",
+      "Tired 😴": "tired",
+      "Missing you 🩷": "missing",
+      "Stressed 😮‍💨": "stressed"
+    };
+    const moodPairings = {
+      happy: { tip: "Answer one of today's 3 questions.", ctaLabel: "Open Questions", targetPage: "questions", prefill: "" },
+      playful: { tip: "Check out tonight's 5 puzzles (19:00–00:00 EAT).", ctaLabel: "Try a Puzzle", targetPage: "puzzles", prefill: "" },
+      tired: { tip: "Unwrap 'Open when tired' above or drop a short note.", ctaLabel: "Draft 'Tired' Note", targetPage: "feedback", prefill: "Feeling pretty tired today." },
+      missing: { tip: "Leave a note in Feedback.", ctaLabel: "Write a Note", targetPage: "feedback", prefill: "Missing you a bit tonight." },
+      stressed: { tip: "Take one slow breath; no heavy tasks needed.", ctaLabel: "Vent in Feedback", targetPage: "feedback", prefill: "A bit stressed today: " }
+    };
+
+    function renderMoodAction(mood) {
+      const box = document.getElementById("moodActionBox");
+      if (!box) return;
+      const pair = moodPairings[MOOD_KEY_MAP[mood]];
+      if (!pair) { box.className = "action-box holiday-hidden"; return; }
+      box.className = "action-box";
+      box.innerHTML = `<div><strong>Next step:</strong> ${escapeHtml(pair.tip)}</div><button type="button" class="secondary" id="moodActionBtn">${escapeHtml(pair.ctaLabel)}</button>`;
+      document.getElementById("moodActionBtn")?.addEventListener("click", () => {
+        if (pair.prefill) {
+          const fb = /** @type {HTMLTextAreaElement | null} */ (document.getElementById("feedbackInput"));
+          if (fb && !fb.value.trim()) fb.value = pair.prefill;
+        }
+        showPage(pair.targetPage);
+      });
+    }
+
+    // Boxing Day
+    const boxingPrizes = [
+      { id: "crown", title: "Prize 1: Spotlight Pass ✨", sweetNote: "You bring warmth everywhere you go.", bondPrompt: "Bonding prompt: One proud moment this year?" },
+      { id: "calm", title: "Prize 2: Peace Voucher 🌿", sweetNote: "You deserve gentleness and rest.", bondPrompt: "Bonding prompt: Slow afternoon plan?" },
+      { id: "spark", title: "Prize 3: Future Ticket 🩷", sweetNote: "Your best chapters are ahead.", bondPrompt: "Bonding prompt: One wish for next year?" }
+    ];
+
+    function renderHolidayState() {
+      const tzDate = getTanzaniaDateParts().slice(5);
+      if (!holidayBanner || !boxingDayCard) return;
+      if (tzDate === "12-25") {
+        holidayBanner.className = "holiday-banner";
+        holidayBanner.textContent = "🎄 Merry Christmas, Dear QuietVyn! 🩷✨";
+        boxingDayCard.className = "card prize-card holiday-hidden";
+      } else if (tzDate === "12-26") {
+        holidayBanner.className = "holiday-banner";
+        holidayBanner.textContent = "🎁 Happy Boxing Day, QuietVyn! 🤗🩷";
+        boxingDayCard.className = "card prize-card";
+        renderBoxingPrizes();
+      } else {
+        holidayBanner.className = "holiday-banner holiday-hidden";
+        boxingDayCard.className = "card prize-card holiday-hidden";
+      }
+    }
+
+    function renderBoxingPrizes() {
+      if (!prizeGrid) return;
+      const claimed = /** @type {string[]} */ (JSON.parse(localStorage.getItem(STORAGE_CLAIMED_PRIZES) || "[]"));
+      prizeGrid.innerHTML = boxingPrizes.map((p) => `
+        <div class="prize-box ${claimed.includes(p.id) ? "claimed" : ""}">
+          <strong>${p.title}</strong>
+          ${claimed.includes(p.id)
+            ? `<p class="note-display prize-note">"${p.sweetNote}"</p><p class="muted prize-prompt">${p.bondPrompt}</p>`
+            : `<p class="muted">Sealed gift.</p><button type="button" data-prize-id="${p.id}">Unwrap Prize</button>`}
+        </div>
+      `).join("");
+      prizeGrid.querySelectorAll("button[data-prize-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = /** @type {HTMLElement} */ (btn).dataset.prizeId || "";
+          const cur = /** @type {string[]} */ (JSON.parse(localStorage.getItem(STORAGE_CLAIMED_PRIZES) || "[]"));
+          if (id && !cur.includes(id)) { cur.push(id); localStorage.setItem(STORAGE_CLAIMED_PRIZES, JSON.stringify(cur)); }
+          renderBoxingPrizes();
+        });
+      });
+    }
+
+    function getReadStories() {
+      return /** @type {string[]} */ (JSON.parse(localStorage.getItem(STORAGE_READ_STORIES) || "[]"));
+    }
+
+    function renderProgression() {
+      const p = getProgress();
+      const readStories = getReadStories().length;
+      const openedEnvs = getOpenedEnvelopes().length;
+      const answeredCount = getAnsweredQuestionsCount();
+      const quizDone = getDoneSet(STORAGE_QUIZ_DONE).length;
+      const riddleDone = getDoneSet(STORAGE_RIDDLE_DONE).length;
+
+      if (progressStamps) {
+        progressStamps.innerHTML = `
+          <span class="stamp">🔥 ${p.streak}d streak</span>
+          <span class="stamp">💬 ${answeredCount}/${allQuestions.length} Qs</span>
+          <span class="stamp">🎯 ${quizDone}/${quizData.length} quizzes</span>
+          <span class="stamp">🧩 ${riddleDone}/${riddles.length} puzzles</span>
+          <span class="stamp">📖 ${readStories}/${storiesData.length} stories</span>
+        `;
+      }
+
+      if (progressGrid) {
+        progressGrid.innerHTML = `
+          <div class="progress-box"><div class="progress-num">${p.visits}</div><div class="muted">Total Logins</div></div>
+          <div class="progress-box"><div class="progress-num">${p.streak}d</div><div class="muted">EAT Visit Streak</div></div>
+          <div class="progress-box"><div class="progress-num">${answeredCount} / ${allQuestions.length}</div><div class="muted">Questions Answered</div></div>
+          <div class="progress-box"><div class="progress-num">${quizDone} / ${quizData.length}</div><div class="muted">Quizzes Completed</div></div>
+          <div class="progress-box"><div class="progress-num">${riddleDone} / ${riddles.length}</div><div class="muted">Puzzles Solved</div></div>
+          <div class="progress-box"><div class="progress-num">${readStories} / ${storiesData.length}</div><div class="muted">Stories Read</div></div>
+        `;
+      }
+
+      const adminProg = document.getElementById("adminProgressDisplay");
+      if (adminProg) {
+        adminProg.textContent = `${p.visits} logins, ${p.streak}d streak, ${answeredCount}/${allQuestions.length} Qs, ${quizDone}/${quizData.length} quizzes, ${riddleDone}/${riddles.length} puzzles, ${readStories}/${storiesData.length} stories, ${openedEnvs}/${envelopesData.length} envelopes`;
+      }
+      renderAdminCompletionAlerts();
+    }
+
+    function updateRoleUI() {
+      const isLoggedIn = currentRole === "admin" || currentRole === "user";
+      const greeting = getTimeOfDayGreeting();
+      if (mainNav) mainNav.className = isLoggedIn ? "" : "nav-hidden";
+      if (progressStamps) progressStamps.className = isLoggedIn ? "stamp-row" : "stamp-row nav-hidden";
+
+      if (currentRole === "admin") {
+        if (welcomeBanner) welcomeBanner.textContent = `${greeting.label}, Admin... ✨`;
+        if (userBadge) userBadge.textContent = `Logged in as: Admin (${greeting.period} EAT)`;
+        if (adminNavBtn) adminNavBtn.className = "";
+      } else if (currentRole === "user") {
+        if (welcomeBanner) welcomeBanner.textContent = `${greeting.label}, Dear QuietVyn...🤗🩷😜`;
+        if (userBadge) userBadge.textContent = `Logged in as: QuietVyn (${greeting.period} EAT)`;
+        if (adminNavBtn) adminNavBtn.className = "nav-hidden";
+      } else {
+        if (welcomeBanner) welcomeBanner.textContent = "Welcome back Dear QuietVyn...🤗🩷😜";
+        if (userBadge) userBadge.textContent = `Not logged in • ${greeting.period} EAT`;
+        if (adminNavBtn) adminNavBtn.className = "nav-hidden";
+      }
+
+      const hint = document.getElementById("loginGreetingHint");
+      if (hint) hint.textContent = `${greeting.label}! Enter your personal passcode to continue.`;
+
+      renderHolidayState();
+      renderEnvelopes();
+      renderProgression();
+      renderQuestionAnswersAdmin();
+      renderFeedbackLists();
+      renderMood();
+      syncNightLockUI();
+    }
+
+    /** @param {string | undefined} pageId */
+    function showPage(pageId) {
+      if (!pageId) return;
+      if (!currentRole && pageId !== "login") pageId = "login";
+      if (pageId === "admin" && currentRole !== "admin") { alert("Admin login required."); return; }
+      pages.forEach((p) => p.classList.toggle("active", p.id === pageId));
+      navButtons.forEach((btn) => btn.classList.toggle("active-tab", btn.dataset.page === pageId));
+    }
+    navButtons.forEach((btn) => btn.addEventListener("click", () => showPage(btn.dataset.page)));
+
+    const passwordInput = /** @type {HTMLInputElement | null} */ (document.getElementById("passwordInput"));
+    const loginStatus = document.getElementById("loginStatus");
+
+    function handleLogin() {
+      if (!passwordInput || !loginStatus) return;
+      const code = passwordInput.value.trim();
+      const greeting = getTimeOfDayGreeting();
+      if (code === ADMIN_PASSCODE) {
+        currentRole = "admin";
+        sessionStorage.setItem("qv_role", "admin");
+        passwordInput.value = "";
+        loginStatus.className = "status-ok";
+        loginStatus.textContent = `${greeting.label}, Admin! Inbox unlocked.`;
+        spinLoginCapsule(true);
+        updateRoleUI();
+        showPage("admin");
+      } else if (code === USER_PASSCODE) {
+        currentRole = "user";
+        sessionStorage.setItem("qv_role", "user");
+        passwordInput.value = "";
+        recordLoginVisit("user");
+        loginStatus.className = "status-ok";
+        loginStatus.textContent = `${greeting.label}, QuietVyn!`;
+        spinLoginCapsule(true);
+        updateRoleUI();
+        showPage("home");
+      } else {
+        loginStatus.className = "status-err";
+        loginStatus.textContent = "Wrong passcode. Try again.";
+      }
+    }
+    document.getElementById("loginBtn")?.addEventListener("click", handleLogin);
+    passwordInput?.addEventListener("keydown", (e) => { if (e.key === "Enter") handleLogin(); });
+
+    document.getElementById("logoutBtn")?.addEventListener("click", () => {
+      if (!loginStatus) return;
+      const farewell = isNightTime()
+        ? "Goodnight ✨💫, sleep tight and have sweet dreamz🙃 — thank you QuietVyn for your time."
+        : "Thank you QuietVyn😘 for your time. Enjoy the rest of your day ✨dear🌹";
+      if (confirm(farewell)) {
+        currentRole = "";
+        sessionStorage.removeItem("qv_role");
+        loginStatus.className = "status-ok";
+        loginStatus.textContent = isNightTime() ? "Goodnight ✨💫, sleep tight and have sweet dreamz🙃" : "Logged out.";
+        updateRoleUI();
+        showPage("login");
+      }
+    });
+
+    const sweetNotes = [
+      "You have a way of making ordinary moments feel calm and bright.",
+      "Just checking in—hope you smiled at least once today.",
+      "Even on quiet nights, you're genuinely worth talking to."
+    ];
+    document.getElementById("sweetNoteBtn")?.addEventListener("click", () => {
+      const el = document.getElementById("sweetNoteText");
+      if (el) el.textContent = sweetNotes[Math.floor(Math.random() * sweetNotes.length)];
+    });
+
+    function renderMood() {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_MOOD) || "null");
+      const adminDisplay = document.getElementById("adminMoodDisplay");
+      if (saved && adminDisplay) adminDisplay.textContent = `${saved.mood} (${saved.time})`;
+      if (saved?.mood) renderMoodAction(saved.mood);
+    }
+
+    document.querySelectorAll("#moodBar button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mood = /** @type {HTMLElement} */ (btn).dataset.mood || "";
+        localStorage.setItem(STORAGE_MOOD, JSON.stringify({ mood, time: new Date().toLocaleString() }));
+        const st = document.getElementById("moodStatus");
+        if (st) st.textContent = `Mood saved: ${mood}`;
+        renderMood();
+      });
+    });
+
+    // Questions UI (3/day visible, locked outside 19:00–00:00 EAT)
+    const dailyQEl = document.getElementById("dailyQuestionText");
+    const dailyAnswerInput = /** @type {HTMLTextAreaElement | null} */ (document.getElementById("dailyAnswerInput"));
+    const dailyAnswerStatus = document.getElementById("dailyAnswerStatus");
+    if (dailyQEl) dailyQEl.textContent = dailyQuestion;
+
+    function syncDailyAnswerBox() {
+      if (!dailyAnswerInput) return;
+      const saved = getQuestionAnswers()[dailyQuestion];
+      dailyAnswerInput.value = saved?.answer || "";
+      if (dailyAnswerStatus) dailyAnswerStatus.textContent = saved?.time ? `Saved ${saved.time}` : "";
+    }
+
+    document.getElementById("saveDailyAnswerBtn")?.addEventListener("click", () => {
+      if (!isNightWindowUnlocked()) { syncNightLockUI(); return; }
+      if (!dailyAnswerInput) return;
+      const text = dailyAnswerInput.value.trim();
+      const map = getQuestionAnswers();
+      if (!text) delete map[dailyQuestion];
+      else map[dailyQuestion] = { answer: text, time: new Date().toLocaleString() };
+      saveQuestionAnswers(map);
+      if (dailyAnswerStatus) {
+        dailyAnswerStatus.className = "status-ok";
+        dailyAnswerStatus.textContent = text ? "Saved for Admin Inbox!" : "Answer cleared.";
+      }
+      renderQuestionList(questionSearchInput?.value || "");
+      renderQuestionAnswersAdmin();
+      renderProgression();
+    });
+
+    document.getElementById("randomQuestionBtn")?.addEventListener("click", () => {
+      if (!isNightWindowUnlocked()) { syncNightLockUI(); return; }
+      const pickIdx = todayQuestionIndices[Math.floor(Math.random() * todayQuestionIndices.length)];
+      const el = document.getElementById("randomQuestionText");
+      if (el) el.textContent = `From today's 3: "${allQuestions[pickIdx]}"`;
+    });
+
+    const questionSearchInput = /** @type {HTMLInputElement | null} */ (document.getElementById("questionSearch"));
+    const questionSearchMeta = document.getElementById("questionSearchMeta");
+    const questionListEl = document.getElementById("questionList");
+
+    function renderQuestionList(rawQuery = "") {
+      if (!questionListEl) return;
+      const unlocked = isNightWindowUnlocked();
+      const q = rawQuery.trim().toLowerCase();
+      const answers = getQuestionAnswers();
+
+      const unlockedItems = todayQuestionIndices
+        .map((idx) => ({ text: allQuestions[idx], idx }))
+        .filter((item) => !q || item.text.toLowerCase().includes(q));
+
+      if (questionSearchMeta) {
+        questionSearchMeta.textContent = `Today's 3 slot: ${unlockedItems.length} shown • ${allQuestions.length - todayQuestionIndices.length} locked until tomorrow`;
+      }
+
+      const unlockedHtml = unlockedItems.map((item) => {
+        const saved = answers[item.text];
+        return `
+          <div class="question-item ${unlocked ? "" : "locked"}">
+            <div class="question-item-top">
+              <strong>#${item.idx + 1}: ${unlocked ? highlightText(item.text, q) : "Locked Question 🔒"}</strong>
+              ${saved?.answer ? '<span class="answered-pill">Answered ✓</span>' : (unlocked ? "" : '<span class="locked-pill">19:00 EAT 🔒</span>')}
+            </div>
+            <textarea class="answer-input" id="qAnswer_${item.idx}" ${unlocked ? "" : "disabled"} placeholder="${unlocked ? "Type your answer..." : "Locked until 19:00 EAT"}">${escapeHtml(saved?.answer || "")}</textarea>
+            <button type="button" data-q-idx="${item.idx}" ${unlocked ? "" : "disabled"}>Save Answer</button>
+            <span class="muted" id="qStatus_${item.idx}">${saved?.time ? `Saved ${escapeHtml(saved.time)}` : ""}</span>
+          </div>
+        `;
+      }).join("");
+
+      const lockedCount = allQuestions.length - todayQuestionIndices.length;
+      const lockedHtml = `
+        <div class="question-item locked">
+          <div class="question-item-top">
+            <strong>Remaining Question Vault (${lockedCount} questions)</strong>
+            <span class="locked-pill">Locked 🔒</span>
+          </div>
+          <p class="muted">${formatNightWindowCountdown()} • Remaining vault rotates tomorrow.</p>
+        </div>
+      `;
+
+      questionListEl.innerHTML = (unlockedHtml || "<p class='muted'>No matching unlocked questions.</p>") + lockedHtml;
+
+      questionListEl.querySelectorAll("button[data-q-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (!isNightWindowUnlocked()) { syncNightLockUI(); return; }
+          const idx = Number(/** @type {HTMLElement} */ (btn).dataset.qIdx);
+          const qText = allQuestions[idx];
+          const input = /** @type {HTMLTextAreaElement | null} */ (document.getElementById(`qAnswer_${idx}`));
+          const status = document.getElementById(`qStatus_${idx}`);
+          if (!input || !qText) return;
+          const val = input.value.trim();
+          const map = getQuestionAnswers();
+          if (!val) delete map[qText];
+          else map[qText] = { answer: val, time: new Date().toLocaleString() };
+          saveQuestionAnswers(map);
+          if (status) { status.className = "status-ok"; status.textContent = val ? "Saved!" : "Cleared"; }
+          if (qText === dailyQuestion) syncDailyAnswerBox();
+          renderQuestionAnswersAdmin();
+          renderProgression();
+        });
+      });
+    }
+
+    questionSearchInput?.addEventListener("input", () => renderQuestionList(questionSearchInput.value));
+    document.getElementById("clearQuestionSearchBtn")?.addEventListener("click", () => {
+      if (questionSearchInput) questionSearchInput.value = "";
+      renderQuestionList("");
+    });
+
+    function renderQuestionAnswersAdmin() {
+      const box = document.getElementById("adminQuestionAnswersList");
+      if (!box) return;
+      const entries = Object.entries(getQuestionAnswers()).filter(([, v]) => v && v.answer);
+      box.innerHTML = entries.length
+        ? entries.map(([q, v]) => `
+            <div class="feedback-item">
+              <strong>${escapeHtml(q)}</strong>
+              <div class="reply-box"><strong>QuietVyn:</strong> ${escapeHtml(v.answer)}</div>
+              <small class="muted">${escapeHtml(v.time || "")}</small>
+            </div>
+          `).join("")
+        : "<p class='muted'>No question answers saved yet.</p>";
+    }
+
+    // Stories (19:00–00:00 EAT)
+    const storyCardsBox = document.getElementById("storyCards");
+    const storyReader = document.getElementById("storyReader");
+    const openDailyStoryBtn = /** @type {HTMLButtonElement | null} */ (document.getElementById("openDailyStoryBtn"));
+    const toggleReadBtn = document.getElementById("toggleReadBtn");
+    let activeStory = null;
+
+    function updateReadButton() {
+      if (!activeStory || !toggleReadBtn) return;
+      toggleReadBtn.textContent = getReadStories().includes(activeStory.id) ? "Read ✓ (Undo)" : "Mark as Read";
+    }
+
+    function renderScene(story, sceneKey) {
+      const scene = story.scenes[sceneKey];
+      if (!scene || !storyReader) return;
+      storyReader.className = "card daily-card";
+      document.getElementById("readerTitle").textContent = story.title;
+      document.getElementById("readerMeta").textContent = story.vibe;
+      document.getElementById("readerText").textContent = scene.text;
+      const choicesBox = document.getElementById("readerChoices");
+      choicesBox.innerHTML = "";
+      if (scene.choices.length === 0) recordEndingDiscovered(story.id, scene.text);
+      scene.choices.forEach((c) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "secondary";
+        b.textContent = c.label;
+        b.addEventListener("click", () => renderScene(story, c.next));
+        choicesBox.appendChild(b);
+      });
+    }
+
+    function openStory(story) {
+      if (!isNightWindowUnlocked()) { syncNightLockUI(); return; }
+      activeStory = story;
+      renderScene(story, story.startScene);
+      updateReadButton();
+      storyReader?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function renderStoryCards() {
+      if (!storyCardsBox) return;
+      const unlocked = isNightWindowUnlocked();
+      const readIds = getReadStories();
+      storyCardsBox.innerHTML = `
+        <div class="feedback-item">
+          <div class="story-item-top">
+            <strong>${unlocked ? escapeHtml(dailyStory.title) : "Tonight's Story 🔒"}</strong>
+            <span class="muted">${readIds.includes(dailyStory.id) ? "Read ✓" : "Today's Slot"}</span>
+          </div>
+          <div class="muted">${unlocked ? `${escapeHtml(dailyStory.vibe)} • Unlocked` : formatNightWindowCountdown()}</div>
+        </div>
+        <p class="muted">Other ${storiesData.length - 1} stories stay locked until their assigned night at 19:00 EAT.</p>
+      `;
+    }
+
+    openDailyStoryBtn?.addEventListener("click", () => openStory(dailyStory));
+    document.getElementById("closeReaderBtn")?.addEventListener("click", () => { if (storyReader) storyReader.className = "card daily-card holiday-hidden"; });
+    document.getElementById("restartStoryBtn")?.addEventListener("click", () => { if (activeStory) openStory(activeStory); });
+    toggleReadBtn?.addEventListener("click", () => {
+      if (!activeStory) return;
+      const list = getReadStories();
+      const idx = list.indexOf(activeStory.id);
+      if (idx >= 0) list.splice(idx, 1); else list.push(activeStory.id);
+      localStorage.setItem(STORAGE_READ_STORIES, JSON.stringify(list));
+      updateReadButton();
+      renderStoryCards();
+      renderProgression();
+    });
+
+    // Quizzes (5/day, 19:00–00:00 EAT)
+    function loadQuiz() {
+      const unlocked = isNightWindowUnlocked();
+      const qIdx = todayQuizIndices[quizSlot % todayQuizIndices.length];
+      const item = quizData[qIdx];
+      const qEl = document.getElementById("quizQuestion");
+      const counter = document.getElementById("quizCounter");
+      const res = document.getElementById("quizResult");
+      const box = document.getElementById("quizOptions");
+      if (!qEl || !res || !box) return;
+      if (counter) counter.textContent = `Today's Quiz ${quizSlot + 1} of 5 (Vault: ${quizData.length})`;
+      qEl.textContent = unlocked ? item.q : "Quizzes unlock at 19:00 EAT 🔒";
+      res.textContent = "";
+      box.innerHTML = "";
+      if (!unlocked) return;
+      item.opts.forEach((opt, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = opt;
+        b.className = "secondary";
+        b.onclick = () => {
+          markDone(STORAGE_QUIZ_DONE, qIdx);
+          renderProgression();
+          const matched = i === item.ans;
+          res.className = matched ? "status-ok" : "status-warn";
+          res.textContent = matched ? "Great taste! We match on that one ✨" : "Love that answer too 😄";
+        };
+        box.appendChild(b);
+      });
+    }
+    document.getElementById("nextQuizBtn")?.addEventListener("click", () => { quizSlot = (quizSlot + 1) % 5; loadQuiz(); });
+    document.getElementById("randomQuizBtn")?.addEventListener("click", () => { quizSlot = Math.floor(Math.random() * 5); loadQuiz(); });
+
+    // Puzzles (5/day, 19:00–00:00 EAT)
+    function loadRiddle() {
+      const unlocked = isNightWindowUnlocked();
+      const rIdx = todayRiddleIndices[riddleSlot % todayRiddleIndices.length];
+      const counter = document.getElementById("riddleCounter");
+      const t = document.getElementById("riddleText");
+      const a = document.getElementById("riddleAnswer");
+      if (counter) counter.textContent = `Today's Puzzle ${riddleSlot + 1} of 5 (Vault: ${riddles.length})`;
+      if (t) t.textContent = unlocked ? riddles[rIdx].q : "Puzzles unlock at 19:00 EAT 🔒";
+      if (a) a.textContent = "";
+    }
+    document.getElementById("revealAnswerBtn")?.addEventListener("click", () => {
+      if (!isNightWindowUnlocked()) return;
+      const rIdx = todayRiddleIndices[riddleSlot % todayRiddleIndices.length];
+      const a = document.getElementById("riddleAnswer");
+      if (a) a.textContent = riddles[rIdx].a;
+      markDone(STORAGE_RIDDLE_DONE, rIdx);
+      renderProgression();
+    });
+    document.getElementById("nextRiddleBtn")?.addEventListener("click", () => { riddleSlot = (riddleSlot + 1) % 5; loadRiddle(); });
+
+    function syncNightLockUI() {
+      const unlocked = isNightWindowUnlocked();
+      const noticeText = formatNightWindowCountdown();
+      const noticeClass = unlocked ? "status-ok" : "status-warn";
+
+      const qTabNotice = document.getElementById("questionWindowNotice");
+      if (qTabNotice) { qTabNotice.className = noticeClass; qTabNotice.textContent = noticeText; }
+      const saveDailyBtn = /** @type {HTMLButtonElement | null} */ (document.getElementById("saveDailyAnswerBtn"));
+      const randQBtn = /** @type {HTMLButtonElement | null} */ (document.getElementById("randomQuestionBtn"));
+      if (saveDailyBtn) saveDailyBtn.disabled = !unlocked;
+      if (randQBtn) randQBtn.disabled = !unlocked;
+      if (dailyAnswerInput) {
+        dailyAnswerInput.disabled = !unlocked;
+        dailyAnswerInput.placeholder = unlocked
+          ? "Write your answer to today's question..."
+          : "Locked until 19:00 EAT";
+      }
+      if (dailyQEl) {
+        dailyQEl.textContent = unlocked ? dailyQuestion : "Today's Question 🔒 (Opens at 19:00 EAT)";
+      }
+
+      const sNotice = document.getElementById("storyLockNotice");
+      if (sNotice) { sNotice.className = noticeClass; sNotice.textContent = noticeText; }
+      const dTitle = document.getElementById("dailyStoryTitle");
+      if (dTitle) dTitle.textContent = unlocked ? dailyStory.title : "Tonight's Story 🔒";
+      const dMeta = document.getElementById("dailyStoryMeta");
+      if (dMeta) dMeta.textContent = `${dailyStory.vibe} • ${getTanzaniaDateParts()}`;
+      if (openDailyStoryBtn) {
+        openDailyStoryBtn.disabled = !unlocked;
+        openDailyStoryBtn.className = unlocked ? "" : "secondary";
+        openDailyStoryBtn.textContent = unlocked ? "Read Today's Story" : "Locked Until 19:00 EAT";
+      }
+      if (!unlocked && storyReader) storyReader.className = "card daily-card holiday-hidden";
+
+      const qNotice = document.getElementById("quizWindowNotice");
+      if (qNotice) { qNotice.className = noticeClass; qNotice.textContent = noticeText; }
+      document.getElementById("nextQuizBtn").disabled = !unlocked;
+      document.getElementById("randomQuizBtn").disabled = !unlocked;
+
+      const rNotice = document.getElementById("riddleWindowNotice");
+      if (rNotice) { rNotice.className = noticeClass; rNotice.textContent = noticeText; }
+      document.getElementById("revealAnswerBtn").disabled = !unlocked;
+      document.getElementById("nextRiddleBtn").disabled = !unlocked;
+
+      renderQuestionList(questionSearchInput?.value || "");
+      renderStoryCards();
+      loadQuiz();
+      loadRiddle();
+    }
+
+    // Feedback
+    function getFeedback() { return JSON.parse(localStorage.getItem(STORAGE_FEEDBACK) || "[]"); }
+    function saveFeedback(items) { localStorage.setItem(STORAGE_FEEDBACK, JSON.stringify(items)); }
+
+    function renderFeedbackLists() {
+      const items = getFeedback();
+      const userBox = document.getElementById("userFeedbackList");
+      const adminBox = document.getElementById("adminFeedbackList");
+      if (!userBox || !adminBox) return;
+      userBox.innerHTML = items.length
+        ? items.map((item) => `<div class="feedback-item"><div>${escapeHtml(item.text)}</div><small class="muted">${escapeHtml(item.time)}</small>${item.reply ? `<div class="reply-box"><strong>Reply:</strong> ${escapeHtml(item.reply)}</div>` : ""}</div>`).join("")
+        : "<p class='muted'>No feedback sent yet.</p>";
+      adminBox.innerHTML = items.length
+        ? items.map((item, idx) => `<div class="feedback-item"><div>${escapeHtml(item.text)}</div><small class="muted">${escapeHtml(item.time)}</small>${item.reply ? `<div class="reply-box"><strong>Your Reply:</strong> ${escapeHtml(item.reply)}</div>` : ""}<div><input type="text" id="replyInput_${idx}" placeholder="Write a reply..." value="${escapeHtml(item.reply || "")}"><button type="button" data-reply-idx="${idx}">Save Reply</button></div></div>`).join("")
+        : "<p class='muted'>No feedback received yet.</p>";
+      adminBox.querySelectorAll("button[data-reply-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(/** @type {HTMLElement} */ (btn).dataset.replyIdx);
+          const input = /** @type {HTMLInputElement | null} */ (document.getElementById(`replyInput_${idx}`));
+          const current = getFeedback();
+          if (!input || !current[idx]) return;
+          current[idx].reply = input.value.trim();
+          saveFeedback(current);
+          renderFeedbackLists();
+        });
+      });
+    }
+
+    const feedbackInput = /** @type {HTMLTextAreaElement | null} */ (document.getElementById("feedbackInput"));
+    const feedbackStatus = document.getElementById("feedbackStatus");
+    document.getElementById("feedbackSubmitBtn")?.addEventListener("click", () => {
+      if (!feedbackInput || !feedbackStatus) return;
+      const text = feedbackInput.value.trim();
+      if (!text) { feedbackStatus.className = "status-err"; feedbackStatus.textContent = "Please write something first."; return; }
+      const items = getFeedback();
+      items.unshift({ text, time: new Date().toLocaleString(), reply: "" });
+      saveFeedback(items);
+      feedbackInput.value = "";
+      feedbackStatus.className = "status-ok";
+      feedbackStatus.textContent = "Saved to inbox!";
+      renderFeedbackLists();
+    });
+
+    document.getElementById("emailFeedbackBtn")?.addEventListener("click", () => {
+      const text = feedbackInput ? feedbackInput.value.trim() : "";
+      window.location.href = `mailto:${YOUR_EMAIL}?subject=${encodeURIComponent("QuietVyn Site Feedback")}&body=${encodeURIComponent(text || "Hi, here is my feedback:")}`;
+    });
+
+    syncDailyAnswerBox();
+    if (currentRole) spinLoginCapsule(false);
+    updateRoleUI();
+    showPage(currentRole === "admin" ? "admin" : currentRole === "user" ? "home" : "login");
+    setInterval(updateRoleUI, 30000);
+  </script>
+</body>
+</html>
