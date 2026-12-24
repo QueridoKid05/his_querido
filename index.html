@@ -435,6 +435,8 @@
       <h2>Admin Inbox (Only You)</h2>
       <p><strong>Latest Mood:</strong> <span id="adminMoodDisplay">No mood selected yet</span></p>
       <p><strong>QuietVyn Progress:</strong> <span id="adminProgressDisplay">-</span></p>
+      <button type="button" class="secondary" id="resetProgressBtn">Reset Progression</button>
+      <p id="resetProgressStatus" class="status-ok"></p>
     </div>
     <div class="card">
       <h3>QuietVyn's Question Answers</h3>
@@ -936,6 +938,35 @@
       }
       renderAdminCompletionAlerts();
     }
+
+    function resetProgressionData() {
+      localStorage.removeItem(STORAGE_PROGRESS);
+      localStorage.removeItem(STORAGE_READ_STORIES);
+      localStorage.removeItem(STORAGE_OPENED_ENVELOPES);
+      localStorage.removeItem(STORAGE_QUIZ_DONE);
+      localStorage.removeItem(STORAGE_RIDDLE_DONE);
+      localStorage.removeItem(STORAGE_QUESTION_ANSWERS);
+      localStorage.removeItem(STORAGE_CLAIMED_PRIZES);
+      localStorage.removeItem(STORAGE_LAST_CAPSULE);
+      activeCapsuleIndex = -1;
+
+      if (dailyAnswerInput) dailyAnswerInput.value = "";
+      if (dailyAnswerStatus) dailyAnswerStatus.textContent = "";
+
+      updateRoleUI();
+      renderQuestionList(questionSearchInput?.value || "");
+    }
+
+    document.getElementById("resetProgressBtn")?.addEventListener("click", () => {
+      const ok = confirm("Reset all progression, streaks, answers, stories, quizzes, and puzzles back to 0?");
+      if (!ok) return;
+      resetProgressionData();
+      const st = document.getElementById("resetProgressStatus");
+      if (st) {
+        st.className = "status-ok";
+        st.textContent = "Progression reset to 0 on this device.";
+      }
+    });
 
     function updateRoleUI() {
       const isLoggedIn = currentRole === "admin" || currentRole === "user";
